@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Recap lezione: CSS moderno, Bootstrap e Tailwind</title>
+<meta name="claude:search" content="Dispensa di ripasso in italiano su una lezione di front-end: CSS custom properties, @scope, verifica della compatibilità su MDN e Can I use, classi utility contro classi semantiche, Bootstrap 5.3 e il grid a 12 colonne, Tailwind CSS con modificatori e grid. Pagina di appunti con esempi di codice, sidebar di navigazione e confronti pro e contro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#161b26; --muted:#5a6275; --line:#d9dde5;
+  --accent:#3a4fd6; --accent-soft:#e8ebfc; --pro:#1f7a4d; --con:#b3361f;
+  --code-bg:#eef0f5;
+  --sans:"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0f1218; --surface:#171b24; --ink:#e6e9f0; --muted:#98a0b3; --line:#2a3040;
+    --accent:#8d9bff; --accent-soft:#222846; --pro:#5fcf9a; --con:#ff8f7a; --code-bg:#1d2230;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0f1218; --surface:#171b24; --ink:#e6e9f0; --muted:#98a0b3; --line:#2a3040;
+  --accent:#8d9bff; --accent-soft:#222846; --pro:#5fcf9a; --con:#ff8f7a; --code-bg:#1d2230;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.0625rem;line-height:1.6}
+.wrap{max-width:68rem;margin:0 auto;padding:1.5rem 1.25rem 4rem;display:grid;gap:2rem;grid-template-columns:1fr}
+@media (min-width:60rem){.wrap{grid-template-columns:14rem minmax(0,1fr);gap:3.5rem;padding-top:3rem}}
+nav{font-size:.95rem}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:.5rem;overflow-x:auto}
+nav a{display:block;padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;white-space:nowrap;background:var(--surface)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent)}
+@media (min-width:60rem){
+  nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 2rem);align-self:start}
+  nav ul{flex-direction:column;overflow:visible;gap:0;border-left:2px solid var(--line)}
+  nav a{border:0;border-radius:0;background:none;padding:.4rem 1rem;margin-left:-2px;border-left:2px solid transparent}
+  nav a:hover,nav a:focus-visible{border-left-color:var(--accent)}
+}
+main{max-width:46rem}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0 0 .75rem}
+.lead{color:var(--muted);font-size:1.15rem;margin:0 0 2.5rem}
+section{padding-top:2.25rem;margin-top:2.25rem;border-top:1px solid var(--line)}
+h2{font-size:1.65rem;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:0 0 1rem}
+h3{font-size:1.1rem;font-weight:600;margin:1.75rem 0 .5rem}
+p{margin:0 0 1rem}
+ul.pts,ol.pts{padding-left:1.25rem;margin:0 0 1rem}
+.pts li{margin-bottom:.4rem}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1rem;overflow-x:auto;margin:0 0 1.25rem;max-width:100%}
+pre code{background:none;padding:0;font-size:.85rem;line-height:1.55;display:block}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:.75rem 1rem;border-radius:0 6px 6px 0;margin:0 0 1.25rem}
+.vs{display:grid;gap:1rem;grid-template-columns:1fr;margin:0 0 1.25rem}
+@media (min-width:40rem){.vs{grid-template-columns:1fr 1fr}}
+.vs>div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem 1.1rem}
+.vs h3{margin:0 0 .5rem}
+.vs ul{margin:0;padding-left:1.1rem}
+.vs li{margin-bottom:.35rem}
+.pro{border-top:3px solid var(--pro)!important}.pro h3{color:var(--pro)}
+.con{border-top:3px solid var(--con)!important}.con h3{color:var(--con)}
+.scroll{overflow-x:auto;margin:0 0 1.25rem}
+table{border-collapse:collapse;width:100%;min-width:34rem;background:var(--surface);font-size:.95rem}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Indice">
+<ul>
+<li><a href="#custom-properties">Custom properties</a></li>
+<li><a href="#scope">@scope</a></li>
+<li><a href="#compatibilita">MDN e Can I use</a></li>
+<li><a href="#utility-semantiche">Utility e semantiche</a></li>
+<li><a href="#bootstrap">Bootstrap 5.3</a></li>
+<li><a href="#tailwind-vs-bs">Tailwind e Bootstrap</a></li>
+<li><a href="#tailwind-base">Tailwind in pratica</a></li>
+</ul>
+</nav>
+
+<main>
+<h1>CSS moderno, Bootstrap e Tailwind</h1>
+<p class="lead">Recap della lezione: variabili CSS, isolamento degli stili, compatibilità dei browser e i due framework più usati per costruire interfacce.</p>
+
+<section id="custom-properties">
+<h2>CSS custom properties</h2>
+<p>Sono variabili native del CSS: si dichiarano con il prefisso <code>--</code> e si leggono con <code>var()</code>.</p>
+<pre><code>:root {
+  --colore-primario: #3a4fd6;
+  --spazio: 1rem;
+}
+
+.btn {
+  background: var(--colore-primario);
+  padding: var(--spazio);
+  /* secondo argomento = valore di default (fallback) */
+  border-color: var(--colore-bordo, gray);
+}
+
+/* override locale: vale solo per .card.dark e i suoi figli */
+.card.dark { --colore-primario: #8d9bff; }</code></pre>
+<ul class="pts">
+<li><strong>Dove si dichiarano:</strong> su <code>:root</code> sono globali; su un selettore qualsiasi valgono per quell’elemento e per i suoi discendenti.</li>
+<li><strong>Ereditarietà e cascata:</strong> funzionano come per le altre proprietà, quindi si possono ridefinire più in basso nell’albero.</li>
+<li><strong>Default:</strong> il secondo argomento di <code>var()</code> viene usato solo se la variabile non è definita. Si possono annidare: <code>var(--a, var(--b, red))</code>.</li>
+<li><strong>Runtime:</strong> a differenza delle variabili Sass, vivono nel browser. Cambiano con media query, temi (dark mode) o da JavaScript: <code>el.style.setProperty('--spazio', '2rem')</code>.</li>
+<li><strong>Uso con altre funzioni:</strong> funzionano dentro <code>calc()</code>, ma non nelle condizioni di una <code>@media</code>.</li>
+</ul>
+</section>
+
+<section id="scope">
+<h2>Lo scope: @scope e :scope</h2>
+<p>La regola <code>@scope</code> limita i selettori a una porzione del DOM, senza dover inventare nomi di classe lunghi.</p>
+<pre><code>@scope (.card) to (.card-footer) {
+  :scope { border: 1px solid var(--line); }
+  img    { border-radius: 8px; }
+}</code></pre>
+<ul class="pts">
+<li><strong>Radice dello scope</strong> <code>(.card)</code>: le regole interne si applicano solo ai discendenti di <code>.card</code>.</li>
+<li><strong>Limite opzionale</strong> <code>to (.card-footer)</code>: crea uno «scope a ciambella», che esclude ciò che sta dentro il limite.</li>
+<li><code>:scope</code> indica l’elemento radice stesso.</li>
+<li>Con più regole in conflitto vince lo scope più vicino all’elemento (<em>scope proximity</em>), prima ancora dell’ordine nel file.</li>
+<li>È una funzione recente: controlla la compatibilità prima di usarla in produzione (vedi sezione successiva).</li>
+</ul>
+</section>
+
+<section id="compatibilita">
+<h2>Verificare la copertura su MDN e Can I use</h2>
+<h3>MDN Web Docs</h3>
+<ol class="pts">
+<li>Cerca la proprietà o il tag, per esempio <code>@scope</code> o <code>&lt;dialog&gt;</code>.</li>
+<li>In cima alla pagina controlla il badge <strong>Baseline</strong> (<em>widely available</em> o <em>newly available</em>) e le etichette sperimentale, deprecato o non standard.</li>
+<li>In fondo alla pagina leggi la tabella <strong>Browser compatibility</strong>: versione minima per ogni browser, note e flag.</li>
+</ol>
+<h3>Can I use</h3>
+<ol class="pts">
+<li>Cerca la feature su <code>caniuse.com</code>.</li>
+<li>La tabella mostra in verde, rosso e giallo il supporto per ogni versione di ogni browser, con la percentuale di utenti coperti a livello globale.</li>
+<li>Guarda le schede <em>Notes</em>, <em>Known issues</em> e <em>Resources</em>: supporto «parziale» spesso significa bug o funzioni mancanti.</li>
+</ol>
+<p class="note">Regola pratica: MDN dice <em>cosa</em> è standard e da quale versione è supportato, Can I use dice <em>quanti utenti</em> ne sono coperti. Incrociali prima di scegliere.</p>
+</section>
+
+<section id="utility-semantiche">
+<h2>Classi utility e classi semantiche</h2>
+<pre><code>&lt;!-- semantica: il nome dice COSA è --&gt;
+&lt;button class="btn-primary"&gt;Salva&lt;/button&gt;
+
+&lt;!-- utility: le classi dicono COME appare --&gt;
+&lt;button class="bg-indigo-600 text-white px-4 py-2 rounded"&gt;Salva&lt;/button&gt;</code></pre>
+<div class="vs">
+<div class="pro">
+<h3>Semantiche: pro</h3>
+<ul>
+<li>HTML leggibile e più corto</li>
+<li>Il nome esprime il significato</li>
+<li>Un cambio di design si fa in un solo punto</li>
+</ul>
+</div>
+<div class="con">
+<h3>Semantiche: contro</h3>
+<ul>
+<li>Trovare i nomi è faticoso (servono convenzioni come BEM)</li>
+<li>Il CSS cresce a ogni nuovo componente</li>
+<li>Modificare una regola può avere effetti collaterali altrove</li>
+<li>Difficile capire cosa si può eliminare</li>
+</ul>
+</div>
+<div class="pro">
+<h3>Utility: pro</h3>
+<ul>
+<li>Nessun nome da inventare</li>
+<li>Modifiche locali, senza toccare altri elementi</li>
+<li>Il CSS smette di crescere, perché le classi si riusano</li>
+<li>Valori presi da una scala coerente</li>
+</ul>
+</div>
+<div class="con">
+<h3>Utility: contro</h3>
+<ul>
+<li>HTML lungo e meno leggibile</li>
+<li>Stile mescolato al markup</li>
+<li>Le stesse combinazioni si ripetono: servono componenti per riusarle</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="bootstrap">
+<h2>Bootstrap 5.3</h2>
+<h3>Come collegarlo</h3>
+<pre><code>&lt;head&gt;
+  &lt;link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  ...
+  &lt;!-- il bundle include Popper (dropdown, tooltip, popover) --&gt;
+  &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+<p>Il JavaScript serve solo ai componenti interattivi. In alternativa si installa con <code>npm install bootstrap</code>. Il tag <code>&lt;meta name="viewport" ...&gt;</code> è necessario perché il responsive funzioni.</p>
+
+<h3>Il grid a 12 colonne</h3>
+<pre><code>&lt;div class="container"&gt;
+  &lt;div class="row g-3"&gt;
+    &lt;div class="col-12 col-md-6 col-lg-4"&gt;A&lt;/div&gt;
+    &lt;div class="col-12 col-md-6 col-lg-4"&gt;B&lt;/div&gt;
+    &lt;div class="col-12 col-md-12 col-lg-4"&gt;C&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<ul class="pts">
+<li>Struttura: <code>container</code> → <code>row</code> → <code>col</code>. Ogni riga si divide in 12 parti e le colonne ne occupano un numero (<code>col-4</code> = un terzo).</li>
+<li><code>col</code> senza numero divide lo spazio in parti uguali, <code>col-auto</code> si adatta al contenuto, <code>g-*</code> imposta la distanza tra le colonne.</li>
+<li>Se le colonne superano 12, vanno a capo automaticamente.</li>
+</ul>
+
+<h3>Responsive (mobile first)</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>Prefisso</th><th>Breakpoint</th></tr></thead>
+<tbody>
+<tr><td>(nessuno)</td><td>sotto i 576px</td></tr>
+<tr><td><code>sm</code></td><td>≥ 576px</td></tr>
+<tr><td><code>md</code></td><td>≥ 768px</td></tr>
+<tr><td><code>lg</code></td><td>≥ 992px</td></tr>
+<tr><td><code>xl</code></td><td>≥ 1200px</td></tr>
+<tr><td><code>xxl</code></td><td>≥ 1400px</td></tr>
+</tbody>
+</table>
+</div>
+<p>Una classe come <code>col-md-6</code> vale da 768px in su: sotto, le colonne sono impilate. Si parte dal mobile e si aggiungono i prefissi per gli schermi più grandi.</p>
+
+<h3>Container</h3>
+<ul class="pts">
+<li><code>.container</code>: larghezza massima fissa che cambia a ogni breakpoint, centrata.</li>
+<li><code>.container-fluid</code>: sempre al 100% della larghezza.</li>
+<li><code>.container-md</code>, <code>.container-lg</code>…: fluido fino al breakpoint indicato, poi fisso.</li>
+</ul>
+
+<h3>Usare i componenti</h3>
+<ol class="pts">
+<li>Apri la documentazione del componente (button, card, navbar, modal…).</li>
+<li>Copia il markup e adattalo: i componenti sono combinazioni di classi.</li>
+<li>Per quelli interattivi servono gli attributi <code>data-bs-*</code> e il bundle JS.</li>
+</ol>
+<pre><code>&lt;button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#info"&gt;
+  Apri
+&lt;/button&gt;
+
+&lt;div class="modal fade" id="info" tabindex="-1"&gt;
+  &lt;div class="modal-dialog"&gt;
+    &lt;div class="modal-content"&gt;...&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>Dalla 5.3 ci sono anche le variabili CSS <code>--bs-*</code> per personalizzare i colori e <code>data-bs-theme="dark"</code> per la modalità scura.</p>
+</section>
+
+<section id="tailwind-vs-bs">
+<h2>Tailwind a confronto con Bootstrap</h2>
+<div class="scroll">
+<table>
+<thead><tr><th></th><th>Bootstrap</th><th>Tailwind</th></tr></thead>
+<tbody>
+<tr><th>Approccio</th><td>Componenti pronti (<code>btn</code>, <code>card</code>) più utility</td><td>Solo utility di basso livello</td></tr>
+<tr><th>Aspetto</th><td>Riconoscibile, da personalizzare</td><td>Nessun look predefinito, libertà totale</td></tr>
+<tr><th>Velocità iniziale</th><td>Alta: copi un componente e funziona</td><td>Più lenta: costruisci tu i componenti</td></tr>
+<tr><th>Componenti JS</th><td>Inclusi (modal, dropdown, carousel)</td><td>Non inclusi: servono librerie esterne</td></tr>
+<tr><th>Build</th><td>Opzionale (basta il CDN)</td><td>Normalmente necessaria</td></tr>
+<tr><th>Peso del CSS</th><td>Tutto il framework, salvo personalizzazioni</td><td>Solo le classi usate</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Pro e contro di Tailwind</h3>
+<div class="vs">
+<div class="pro">
+<h3>Pro</h3>
+<ul>
+<li>Design personalizzato senza sovrascrivere stili esistenti</li>
+<li>CSS finale molto leggero</li>
+<li>Scala di valori e token coerenti nel tema</li>
+</ul>
+</div>
+<div class="con">
+<h3>Contro</h3>
+<ul>
+<li>HTML molto verboso</li>
+<li>Curva di apprendimento: bisogna conoscere i nomi delle classi</li>
+<li>Richiede una fase di build</li>
+<li>Nessun componente pronto</li>
+</ul>
+</div>
+</div>
+
+<h3>Come migliora con componenti e strumenti</h3>
+<ul class="pts">
+<li><strong>Web component e React (o altri framework):</strong> la ripetizione sparisce, perché una combinazione di classi si scrive una volta dentro un componente e poi si riusa. Il markup resta lungo solo in un punto.</li>
+<li><strong>Strumenti:</strong> l’estensione IntelliSense per l’autocompletamento, Prettier con il plugin Tailwind per ordinare le classi, librerie come <code>clsx</code> per le classi condizionali.</li>
+<li><strong>Attenzione ai web component:</strong> con lo Shadow DOM gli stili globali non entrano, quindi il CSS va caricato dentro il componente.</li>
+</ul>
+
+<h3>Build e design system</h3>
+<ul class="pts">
+<li><strong>Ottimizzazione:</strong> in fase di build Tailwind scansiona i file, trova le classi usate e genera solo quel CSS. Il costo è la dipendenza da una build.</li>
+<li><strong>Mitigazione con un design system:</strong> definisci colori, spaziature e font come token nel tema, e costruisci componenti riusabili (bottoni, card, form). Così il team non scrive classi arbitrarie ovunque e l’aspetto resta coerente.</li>
+</ul>
+</section>
+
+<section id="tailwind-base">
+<h2>Tailwind in pratica</h2>
+<h3>I modificatori</h3>
+<p>Si scrivono come prefisso davanti alla utility, separato da <code>:</code>. La classe si applica solo quando la condizione è vera.</p>
+<pre><code>&lt;button class="bg-indigo-600 text-white px-4 py-2 rounded
+               hover:bg-indigo-700
+               active:scale-95
+               focus-visible:ring-2
+               disabled:opacity-50
+               dark:bg-indigo-400
+               md:px-6 lg:text-lg"&gt;
+  Salva
+&lt;/button&gt;</code></pre>
+<ul class="pts">
+<li><strong>Stato:</strong> <code>hover:</code>, <code>focus:</code>, <code>active:</code>, <code>disabled:</code>, <code>first:</code>, <code>last:</code>.</li>
+<li><strong>Tema:</strong> <code>dark:</code> per la modalità scura.</li>
+<li><strong>Relazioni tra elementi:</strong> <code>group-hover:</code> (sul figlio, quando il padre ha <code>group</code>) e <code>peer-checked:</code>.</li>
+<li><strong>Responsive:</strong> <code>sm:</code> (640px), <code>md:</code> (768px), <code>lg:</code> (1024px), <code>xl:</code> (1280px), <code>2xl:</code> (1536px).</li>
+<li><strong>Mobile first:</strong> la classe senza prefisso vale per tutte le larghezze, il prefisso la applica «da quel breakpoint in su». Per questo <code>md:flex</code> significa flex da 768px in su.</li>
+<li><strong>Combinabili:</strong> <code>md:hover:bg-indigo-700</code>.</li>
+</ul>
+
+<h3>Il grid</h3>
+<pre><code>&lt;div class="grid grid-cols-1 gap-4 md:grid-cols-3"&gt;
+  &lt;div class="md:col-span-2"&gt;Contenuto principale&lt;/div&gt;
+  &lt;div&gt;Sidebar&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<ul class="pts">
+<li><code>grid</code> attiva il layout, <code>grid-cols-N</code> definisce N colonne uguali (qui 1 su mobile, 3 da <code>md</code>).</li>
+<li><code>gap-4</code> imposta lo spazio tra celle (esistono anche <code>gap-x-*</code> e <code>gap-y-*</code>).</li>
+<li><code>col-span-N</code> fa occupare più colonne a un elemento, <code>row-span-N</code> più righe.</li>
+<li>Valori personalizzati con le parentesi quadre: <code>grid-cols-[200px_1fr]</code>.</li>
+<li>Differenza con Bootstrap: le colonne le dichiara il contenitore, mentre in Bootstrap il numero di parti lo decide ogni colonna (<code>col-md-6</code>).</li>
+</ul>
+</section>
+</main>
+</div>
+</body>
+</html>
