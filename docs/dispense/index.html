@@ -257,7 +257,8 @@ dd { margin:0; }
 :root { --header-height: 122px; }
 .collection-header { position:sticky; top:0; z-index:9; background:#fff; box-shadow:0 3px 14px rgb(22 43 70 / 7%); }
 .collection-header .topbar { position:static; min-height:62px; }
-.macrobar { display:flex; background:#edf2f8; padding:7px 24px; border-bottom:1px solid #d5deeb; gap:12px; }
+.macrobar { display:flex; align-items:center; background:#edf2f8; padding:7px 24px; border-bottom:1px solid #d5deeb; gap:12px; }
+.version-label { flex:none; color:#172538; font-size:clamp(1.35rem,2.4vw,1.9rem); font-weight:800; letter-spacing:-.03em; line-height:1.15; white-space:nowrap; }
 .macro-tabs { display:flex; flex:1; gap:7px; overflow-x:auto; min-width:0; scrollbar-width:thin; }
 .macro-tab { display:flex; align-items:center; gap:10px; white-space:nowrap; padding:9px 16px; border-radius:7px; border:1px solid #d3deeb; background:#fff; color:#344963; font-weight:690; font-size:.94rem; line-height:1.35; text-decoration:none; transition:background .15s, color .15s; }
 .macro-tab:hover { background:#e1ebf9; }
@@ -326,7 +327,7 @@ html { scroll-padding-top:calc(var(--header-height) + 10px); }
     <button class="button" type="button" id="print">Stampa / PDF</button>
   </div>
 </div>
-<nav class="macrobar" aria-label="Macro argomenti"><div class="macro-tabs" role="tablist" aria-label="Dispense"><a href="#inizio" id="macro-tab-web" class="macro-tab" role="tab" aria-selected="true" tabindex="0" aria-controls="inizio" data-module="web"><span class="macro-number">01</span><span>HTML &amp; CSS</span><span class="macro-count">29</span></a></div></nav>
+<div class="macrobar"><nav class="macro-tabs" role="tablist" aria-label="Macro argomenti e dispense"><a href="#inizio" id="macro-tab-web" class="macro-tab" role="tab" aria-selected="true" tabindex="0" aria-controls="inizio" data-module="web"><span class="macro-number">01</span><span>HTML &amp; CSS</span><span class="macro-count">29</span></a></nav><strong class="version-label" aria-label="Versione 0.1.0">v 0.1.0</strong></div>
 </header>
 <button type="button" class="backdrop" aria-label="Chiudi indice"></button>
 <aside class="sidebar" id="indice">
